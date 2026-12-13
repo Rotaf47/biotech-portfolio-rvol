@@ -464,7 +464,7 @@ with st.sidebar:
     high_beta_raw = st.text_input(
         "Strict-Threshold Tickers (comma-separated)",
         value="",
-        placeholder="e.g. NRIX, DNTH, LYEL",
+        placeholder="e.g. NVDA",
         help="Tickers listed here use the Strict Reopen Spike Threshold instead of the Standard threshold.",
     )
     st.divider()
@@ -482,7 +482,7 @@ st.caption(
 )
 
 if "tickers_text" not in st.session_state:
-    st.session_state["tickers_text"] = "NRIX, DNTH, LYEL, RIGL, ORKA, LLY, GPCR, VRDN"
+    st.session_state["tickers_text"] = ""
 
 with st.container(border=True):
     col_input, col_btn = st.columns([5, 1], vertical_alignment="bottom")
@@ -490,7 +490,7 @@ with st.container(border=True):
         tickers_input = st.text_input(
             "Portfolio Tickers (comma, space, or newline separated)",
             value=st.session_state["tickers_text"],
-            placeholder="Enter tickers e.g. AAPL, NVDA, TSLA, NRIX",
+            placeholder="Enter tickers e.g. NVDA",
         )
     with col_btn:
         run_clicked = st.button("▶ Run Scan", type="primary", use_container_width=True)
@@ -516,8 +516,8 @@ config = StrategyConfig(
 # Execution & Dashboard Layout
 # ---------------------------------------------------------------------------
 if not parsed_tickers:
-    st.info("Enter one or more ticker symbols above and click **Run Scan**.")
-elif st.session_state.get("has_run", True):
+    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan**.")
+elif st.session_state.get("has_run", False):
     with st.spinner(f"Evaluating {len(parsed_tickers)} ticker(s)..."):
         df, friday_date, monday_date = evaluate_portfolio(parsed_tickers, config)
 
