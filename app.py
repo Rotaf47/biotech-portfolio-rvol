@@ -1,3 +1,4 @@
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -470,7 +471,6 @@ with st.sidebar:
     st.divider()
     if st.button("Clear Cached Market Data", use_container_width=True):
         st.cache_data.clear()
-        st.session_state.pop("scan_result", None)
         st.toast("Market data cache cleared.")
 
 
@@ -485,6 +485,9 @@ st.caption(
 if "tickers_text" not in st.session_state:
     st.session_state["tickers_text"] = ""
 
+if "has_run" not in st.session_state:
+    st.session_state["has_run"] = False
+
 with st.container(border=True):
     col_input, col_btn = st.columns([5, 1], vertical_alignment="bottom")
     with col_input:
@@ -496,7 +499,13 @@ with st.container(border=True):
     with col_btn:
         run_clicked = st.button("▶ Run Scan", type="primary", use_container_width=True)
 
+if run_clicked:
+    st.session_state["tickers_text"] = tickers_input
+    st.session_state["has_run"] = True
+
+parsed_tickers = parse_ticker_input(st.session_state["tickers_text"])
 high_beta_set = set(parse_ticker_input(high_beta_raw))
+
 config = StrategyConfig(
     lookback_days=int(lookback_days),
     friday_min_rvol=float(friday_min_rvol),
@@ -507,53 +516,35 @@ config = StrategyConfig(
     require_catalyst_flag=False,
 )
 
-if run_clicked:
-    st.session_state["tickers_text"] = tickers_input
-    parsed_tickers = parse_ticker_input(tickers_input)
-    if not parsed_tickers:
-        st.session_state.pop("scan_result", None)
-        st.warning("Please enter at least one ticker symbol (e.g., **NVDA**) before clicking **Run Scan**.")
-    else:
-        with st.spinner(f"Evaluating {len(parsed_tickers)} ticker(s)..."):
-            df, friday_date, monday_date = evaluate_portfolio(parsed_tickers, config)
-            fig = build_plotly_chart(df, config)
-        st.session_state["scan_result"] = {
-            "df": df,
-            "fig": fig,
-            "friday_date": friday_date,
-            "monday_date": monday_date,
-            "friday_min_rvol": config.friday_min_rvol,
-        }
-
 # ---------------------------------------------------------------------------
-# Execution & Dashboard Layout (Only rendered after clicking Run Scan)
+# Execution & Dashboard Layout
 # ---------------------------------------------------------------------------
-scan_result = st.session_state.get("scan_result")
-
-if scan_result is None:
-    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan** to generate the chart and results.")
+if not st.session_state.get("has_run", False):
+    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan**.")
+elif not parsed_tickers:
+    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan**.")
 else:
-    df = scan_result["df"]
-    fig = scan_result["fig"]
-    friday_date = scan_result["friday_date"]
-    monday_date = scan_result["monday_date"]
-    active_fri_min = scan_result["friday_min_rvol"]
+    with st.spinner(f"Evaluating {len(parsed_tickers)} ticker(s)..."):
+        df, friday_date, monday_date = evaluate_portfolio(parsed_tickers, config)
 
+    # KPI Summary Row
     fri_active_count = int(df["Fri_Active"].fillna(False).sum())
     spike_count = int(df["Spike"].fillna(False).sum())
     confirmed_count = int(df["Entry_Confirmed"].fillna(False).sum())
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Watchlist Size", f"{len(df)}")
-    m2.metric(f"Friday Active (>{active_fri_min:.1f}x)", f"{fri_active_count} / {len(df)}")
+    m2.metric(f"Friday Active (>{config.friday_min_rvol:.1f}x)", f"{fri_active_count} / {len(df)}")
     m3.metric("Monday Volume Spikes", f"{spike_count} / {len(df)}")
     m4.metric("Confirmed Entries", f"{confirmed_count} / {len(df)}")
 
     st.caption(f"Reference Sessions — **Friday:** `{friday_date}`  |  **Monday Reopen:** `{monday_date}`")
 
+    # Tabs for Chart & Detailed Table
     tab_chart, tab_table = st.tabs(["📊 RVOL Comparison Chart", "📋 Confirmation Matrix"])
 
     with tab_chart:
+        fig = build_plotly_chart(df, config)
         st.plotly_chart(
             fig,
             use_container_width=True,
