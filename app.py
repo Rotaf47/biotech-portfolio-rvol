@@ -246,7 +246,7 @@ def compute_monday_open_rvol_and_confirmation(
     if not holds_above_fri_close:
         reasons.append("Price faded / did not hold above Friday close")
     if not catalyst_ok:
-        reasons.append("Catalyst flag not confirmed")
+        reasons.append("Catalyst flag not marked confirmed")
 
     return {
         "monday_has_data": True,
@@ -388,13 +388,24 @@ def build_plotly_chart(df: pd.DataFrame, cfg: StrategyConfig) -> go.Figure:
 
     fig.update_layout(
         barmode="group",
-        title=f"Friday Pre-Close RVOL vs. Monday Market Open RVOL ({cfg.open_window_minutes}-Min Window)",
+        title=dict(
+            text=f"Friday vs. Monday Open RVOL ({cfg.open_window_minutes}-Min)",
+            x=0.0,
+            xanchor="left",
+            font=dict(size=16),
+        ),
         yaxis_title="Relative Volume (RVOL)",
         xaxis_title="Ticker",
         yaxis=dict(range=[0, max_y * 1.18]),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-        margin=dict(l=20, r=20, t=70, b=30),
-        height=440,
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="left",
+            x=0.0,
+        ),
+        margin=dict(l=15, r=15, t=105, b=30),
+        height=460,
     )
     return fig
 
@@ -516,7 +527,11 @@ elif st.session_state.get("has_run", True):
 
     with tab_chart:
         fig = build_plotly_chart(df, config)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False, "responsive": True},
+        )
 
     with tab_table:
         def highlight_status(row):
