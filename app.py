@@ -17,7 +17,7 @@ ET = ZoneInfo("America/New_York")
 # Page Setup & Styling
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="BPR",
+    page_title="BPR Scanner",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
