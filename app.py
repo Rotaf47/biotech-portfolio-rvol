@@ -17,7 +17,7 @@ ET = ZoneInfo("America/New_York")
 # Page Setup & Styling
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Reopen RVOL Confirmation Scanner",
+    page_title="BPR",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
