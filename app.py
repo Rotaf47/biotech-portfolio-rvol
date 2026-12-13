@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -494,7 +493,7 @@ with st.container(border=True):
         tickers_input = st.text_input(
             "Portfolio Tickers (comma, space, or newline separated)",
             value=st.session_state["tickers_text"],
-            placeholder="Enter tickers e.g. NVDA",
+            placeholder="Enter tickers e.g. AAPL, NVDA, TSLA..",
         )
     with col_btn:
         run_clicked = st.button("▶ Run Scan", type="primary", use_container_width=True)
@@ -520,9 +519,9 @@ config = StrategyConfig(
 # Execution & Dashboard Layout
 # ---------------------------------------------------------------------------
 if not st.session_state.get("has_run", False):
-    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan**.")
+    st.info("Enter ticker symbol(s) above and click **Run Scan**.")
 elif not parsed_tickers:
-    st.info("Enter a ticker symbol (e.g., **NVDA**) above and click **Run Scan**.")
+    st.info("Enter ticker symbol(s) above and click **Run Scan**.")
 else:
     with st.spinner(f"Evaluating {len(parsed_tickers)} ticker(s)..."):
         df, friday_date, monday_date = evaluate_portfolio(parsed_tickers, config)
