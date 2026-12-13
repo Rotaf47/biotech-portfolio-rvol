@@ -476,7 +476,7 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # Main Header & Portfolio Input Bar
 # ---------------------------------------------------------------------------
-st.title("📈 Reopen RVOL & Entry Confirmation")
+st.title("📈 BPR Scanner")
 st.caption(
     "Compare Friday pre-close RVOL against Monday market-open RVOL to detect volume spikes and directional entry confirmation."
 )
