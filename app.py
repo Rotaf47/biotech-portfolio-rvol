@@ -329,6 +329,7 @@ def evaluate_portfolio(
 def build_plotly_chart(df: pd.DataFrame, cfg: StrategyConfig) -> go.Figure:
     fig = go.Figure()
 
+    # 1. Friday Pre-Close RVOL
     fig.add_trace(
         go.Bar(
             name="Friday Pre-Close RVOL",
@@ -340,24 +341,35 @@ def build_plotly_chart(df: pd.DataFrame, cfg: StrategyConfig) -> go.Figure:
         )
     )
 
-    mon_colors = [
-        "#16a34a" if ok else "#2563eb"
-        for ok in df["Entry_Confirmed"].fillna(False)
-    ]
+    # 2. Monday Open RVOL (colored dynamically by confirmation status)
+    confirmed_mask = df["Entry_Confirmed"].fillna(False)
+    mon_colors = ["#16a34a" if ok else "#2563eb" for ok in confirmed_mask]
     fig.add_trace(
         go.Bar(
-            name="Monday Open RVOL",
+            name="Monday Open (Unconfirmed)",
             x=df["Ticker"],
             y=df["Mon_Open_RVOL"].fillna(0),
             text=[
                 f"{v:.2f}x ✓" if (pd.notna(v) and ok) else (f"{v:.2f}x" if pd.notna(v) else "Pending")
-                for v, ok in zip(df["Mon_Open_RVOL"], df["Entry_Confirmed"].fillna(False))
+                for v, ok in zip(df["Mon_Open_RVOL"], confirmed_mask)
             ],
             textposition="outside",
             marker_color=mon_colors,
         )
     )
 
+    # 3. Legend-only entry so the green Confirmed state appears in the bottom key
+    fig.add_trace(
+        go.Bar(
+            name="Monday Open (Confirmed Entry)",
+            x=[None],
+            y=[None],
+            marker_color="#16a34a",
+            showlegend=True,
+        )
+    )
+
+    # Threshold reference lines
     fig.add_hline(
         y=cfg.friday_min_rvol,
         line_dash="dot",
@@ -399,13 +411,13 @@ def build_plotly_chart(df: pd.DataFrame, cfg: StrategyConfig) -> go.Figure:
         yaxis=dict(range=[0, max_y * 1.18]),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0.0,
+            yanchor="top",
+            y=-0.22,
+            xanchor="center",
+            x=0.5,
         ),
-        margin=dict(l=15, r=15, t=105, b=30),
-        height=460,
+        margin=dict(l=15, r=15, t=55, b=95),
+        height=490,
     )
     return fig
 
